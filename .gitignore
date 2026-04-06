@@ -1,2 +1,11 @@
 /best.pt
-/mouthModel/teeth_detection_model_yolov11m.pt
+/aiModel/ensemble.tflite
+.yolo_config/
+/media/uploads
+/aiModel/best_Y8.pt
+/aiModel/best_Y11.pt
+/diagnose/old_processing.py
+/PROJECT_STRUCTURE.md
+/PROJECT_FUNCTIONS.md
+/media/userImages/
+/diagnose/migrations/0001_initial.py

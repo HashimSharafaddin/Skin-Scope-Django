@@ -12,13 +12,15 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-ineps$*-i2dr@pq#zo5%ps=$f@7fq@&8zb!@*l#uurb@ivj3*s'
+# Set SECRET_KEY in the environment for production; fallback only for local dev.
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-ineps$*-i2dr@pq#zo5%ps=$f@7fq@&8zb!@*l#uurb@ivj3*s')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# Set DEBUG=True in the environment only for local development.
+DEBUG = os.environ.get('DEBUG', 'False').lower() in ('true', '1', 'yes')
 
 
-ALLOWED_HOSTS = ['192.168.1.7','192.168.1.4','192.168.1.6', '192.168.1.2', '127.0.0.1', '0.0.0.0', '10.50.11.132', 'localhost']
+ALLOWED_HOSTS = ['192.168.1.9','192.168.1.4','192.168.1.6', '192.168.1.2', '127.0.0.1', '0.0.0.0', '10.50.11.132', 'localhost']
 
 # Application definition
 
@@ -30,9 +32,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'core',
     'users',
-    'imageUpload',
-    'reports',
+    'diagnose',
+    'diagnose_reports',
 ]
 
 MIDDLEWARE = [
@@ -124,3 +127,44 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+AUTH_USER_MODEL = 'users.CustomUser'
+
+# Logging: level and destination controllable per environment via LOG_LEVEL and LOG_FILE
+# LOG_LEVEL: DEBUG, INFO, WARNING, ERROR, CRITICAL (default: INFO)
+# LOG_FILE: if set, also log to this file path; otherwise console only
+LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO').upper()
+LOG_FILE = os.environ.get('LOG_FILE', '')
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
+            'style': '{',
+        },
+        'simple': {
+            'format': '{levelname} {asctime} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': LOG_LEVEL,
+    },
+}
+
+if LOG_FILE:
+    LOGGING['handlers']['file'] = {
+        'class': 'logging.FileHandler',
+        'filename': LOG_FILE,
+        'formatter': 'verbose',
+    }
+    LOGGING['root']['handlers'].append('file')

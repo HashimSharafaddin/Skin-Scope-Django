@@ -10,11 +10,16 @@ from django.utils import timezone
 
 
 class CustomUser(AbstractBaseUser, PermissionsMixin):
-    email = models.EmailField(unique=True, null=True, blank=True)
-    mobile = models.CharField(max_length=15, unique=True, blank=False, editable=False)
-    first_name = models.CharField(max_length=150)
-    last_name = models.CharField(max_length=150)
-    firebase_token = models.TextField(blank=True, null=True)  # Field name made lowercase.
+    email = models.EmailField(unique=True)
+    name = models.CharField(max_length=300)
+    age = models.IntegerField()
+    profile_image = models.CharField(
+        max_length=512,
+        blank=True,
+        default='',
+        help_text='Relative path under MEDIA_ROOT, e.g. userImages/abc.jpg',
+    )
+    firebase_token = models.TextField(blank=True, null=True) 
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False, editable=False)
     is_superuser = models.BooleanField(default=False, editable=False)
@@ -23,11 +28,11 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     create_date = models.DateTimeField(auto_now_add=True, editable=False)
     update_date = models.DateTimeField(auto_now=False, editable=False, null=True, blank=True)
 
-    USERNAME_FIELD = 'mobile'
-    REQUIRED_FIELDS = ['mobile', 'username', 'password']
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ['name']
 
     def get_full_name(self):
-        return self.first_name
+        return self.name
 
     def has_perm(self, perm, obj=None):
         return self.is_staff
@@ -47,7 +52,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     )
 
     def __str__(self):
-        return self.first_name
+        return self.name
 
     class Meta:
         db_table = 'users'
@@ -82,20 +87,14 @@ class CustomUserToken(models.Model):
         return uuid.uuid4().hex
 
     def save(self, *args, **kwargs):
-        if not self.pk:
-            try:
-                # Try to retrieve the existing token for the user
-                existing_token = self.user.auth_token
-                existing_token.key = self.generate_key()
-                existing_token.save()
-                self.created = timezone.now()
-            except CustomUserToken.DoesNotExist:
-                # If the token doesn't exist, generate a new key for the new instance
-                self.key = self.generate_key()
-        else:
-            self.delete()
+        if not self.key:
             self.key = self.generate_key()
-            self.created = timezone.now()
+        return super().save(*args, **kwargs)
 
-        super().save(*args, **kwargs)
 
+def create_token_for_user(user):
+    """Create a new token for the user (invalidates any previous token). Returns the token key."""
+    CustomUserToken.objects.filter(user=user).delete()
+    key = uuid.uuid4().hex
+    token = CustomUserToken.objects.create(user=user, key=key)
+    return token.key

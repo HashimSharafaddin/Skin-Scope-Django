@@ -1,16 +1,14 @@
+"""Application-wide constants (error codes, messages, general)."""
+
 
 class ErrorNumbers:
     no_data_error_no = 1
     invalid_credentials = 10
-    ANOTHER_CONSTANT = 42
     auth_failed_error_no = 401
     exception_error_no = 2052
     field_required_error_no = 7000
-    no_data_type_found = 50
-    no_oper_type_found = 51
     user_not_found = 52
     user_not_active = 52
-
 
 
 class ErrorMessages:
@@ -27,9 +25,6 @@ class ErrorMessages:
     en_7000 = 'Field required'
 
 
-
 class GnrConstants:
     arLang = '1'
-    arLang = '1'
     enLang = '2'
-

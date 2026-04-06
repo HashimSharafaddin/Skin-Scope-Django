@@ -1,14 +1,15 @@
 from rest_framework import serializers
-from reports.models import UploadReport
+from diagnose_reports.models import DiagnoseReport
 from users.models import CustomUser
-from util.base_serializer import MyBaseSerializer
+from utils.base_serializer import MyBaseSerializer
+from utils.media_urls import build_media_absolute_url
 
 
-class SaveReportSerializer(serializers.ModelSerializer):
+class SaveDiagnoseReportSerializer(serializers.ModelSerializer):
     userId = serializers.SerializerMethodField()
 
     class Meta:
-        model = UploadReport
+        model = DiagnoseReport
         fields = [
             'reportDetections',
             'reportText',
@@ -30,7 +31,7 @@ class SaveReportSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         if self.initial_data.get('reportDetections') is None:
-            raise serializers.ValidationError({"reportDetections": "mobile is required."})
+            raise serializers.ValidationError({"reportDetections": "reportDetections is required."})
         elif self.initial_data.get('reportText') is None:
             raise serializers.ValidationError({"reportText": "reportText is required."})
         return attrs
@@ -38,12 +39,13 @@ class SaveReportSerializer(serializers.ModelSerializer):
 
 ##############################################
 
-class UploadHistoryListSerializer(MyBaseSerializer):
+class DiagnoseHistoryListSerializer(MyBaseSerializer):
     date = serializers.SerializerMethodField()
     time = serializers.SerializerMethodField()
+    imagePath = serializers.SerializerMethodField()
 
     class Meta:
-        model = UploadReport
+        model = DiagnoseReport
         fields = [
             'id',
             'reportDetections',
@@ -51,10 +53,17 @@ class UploadHistoryListSerializer(MyBaseSerializer):
             'reportTextEng',
             'isHealthy',
             'imagePath',
+            'rating',
             'createdUser',
             'date',
             'time',
         ]
+
+    def get_imagePath(self, obj):
+        request = self.context.get('request')
+        if not obj.imagePath:
+            return ''
+        return build_media_absolute_url(request, obj.imagePath)
 
     def get_date(self, obj):
         return obj.createDate.date()
@@ -64,4 +73,3 @@ class UploadHistoryListSerializer(MyBaseSerializer):
 
 
 ##############################################
-

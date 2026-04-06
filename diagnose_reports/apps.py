@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class ImageuploadConfig(AppConfig):
+class DiagnoseReportsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'imageUpload'
+    name = 'diagnose_reports'
